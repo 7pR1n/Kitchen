@@ -7,10 +7,12 @@ public class SliceObject : MonoBehaviour
     [SerializeField]  private Transform endSlicePoint;
     [SerializeField]  private LayerMask sliceableLayer; // Определяет объект для разрезания
     [SerializeField]  private VelocityEstimator velocityEstimator;
+    [SerializeField] private float minBoundsMagnitude;
 
     public Material crossSectionMaterial;
 
     private float cutForce = 20f;
+    
 
     // FixedUpdate
     void Update()
@@ -24,6 +26,8 @@ public class SliceObject : MonoBehaviour
         }
     }
 
+    
+
     public void Slice(GameObject target)
     {
         Vector3 velocity = velocityEstimator.GetVelocityEstimate();
@@ -35,14 +39,39 @@ public class SliceObject : MonoBehaviour
         if (hull != null)
         {
             GameObject upperHull = hull.CreateUpperHull(target, crossSectionMaterial);
-            SetupSlicedComponent(upperHull);
+            //SetupSlicedComponent(upperHull);
 
             GameObject lowerHull = hull.CreateLowerHull(target, crossSectionMaterial);
-            SetupSlicedComponent(lowerHull);
+            //SetupSlicedComponent(lowerHull);
+            GameObject[] parts = {upperHull, lowerHull};
 
-            Destroy(target);
+            TooSmall(parts);  
+            Destroy(target); 
         }
     }
+
+    private void TooSmall(GameObject[] parts)
+    {
+
+        foreach (GameObject part in parts)
+        {
+            var r = part.GetComponentInChildren<Renderer>();
+
+            if (r == null) return;
+
+            Vector3 size = r.bounds.size;
+            float magnitude = size.magnitude; 
+
+            if (magnitude < minBoundsMagnitude)
+            {
+                Destroy(part);
+            } else
+            {
+                SetupSlicedComponent(part);
+            }
+        }
+    }
+
     public void SetupSlicedComponent(GameObject slicedObject)
     {
         Rigidbody rb = slicedObject.AddComponent<Rigidbody>();

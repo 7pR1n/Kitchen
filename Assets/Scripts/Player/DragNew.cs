@@ -1,59 +1,90 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 public class DragNew : MonoBehaviour
 {
-    private const string Tag = "Draggable";
+    private const string TagDrag = "Draggable";
+    private const string TagUse = "Use";
 
-    //[SerializeField] private int _speedOfDrag = 5;
     [SerializeField] private InputActionAsset InputActions;
-
-    private InputAction m_interactAction;
     [SerializeField] private Transform _playerCamera;
     [SerializeField] private Transform _pickUpSocket;
-    [SerializeField] private float maxDistance = 2f;
+    [SerializeField] private float maxDistance = 3f;
 
     [SerializeField] private LayerMask _defaultLayerMask;
 
-    private ObjectGrabbable objectGrabbable;
+    private ObjectGrabbable _currentObject;
+    private InputAction m_interactAction;
 
     private void OnEnable()
     {
-        InputActions.FindActionMap("Player").Enable();
+        m_interactAction.Enable();
+        m_interactAction.performed += OnInteractPerformed;
     }
+
     private void OnDisable()
     {
-        InputActions.FindActionMap("Player").Disable();
+        m_interactAction.performed -= OnInteractPerformed;
+        m_interactAction.Disable(); 
     }
+
     private void Awake()
     {
-        m_interactAction = InputSystem.actions.FindAction("Interact");
+        var playerMap = InputActions.FindActionMap("Player", true);
+        m_interactAction = playerMap.FindAction("Interact", true);
     }
-    
-    void Update()
+
+    private void OnInteractPerformed(InputAction.CallbackContext _)
     {
-        if (m_interactAction.phase == InputActionPhase.Started)
+        
+        if (_currentObject == null)
         {
-            if (objectGrabbable == null)
-            {
-                if (Physics.Raycast(_playerCamera.position, _playerCamera.forward, out RaycastHit hit, maxDistance))
-                {
-                    if (hit.transform.CompareTag(Tag))
-                    {
-                        if(hit.transform.TryGetComponent(out ObjectGrabbable objectGrabbable))
-                        {
-                        objectGrabbable.Grab(_pickUpSocket);
-                        }
-                    }
-                
-                }
-            }
-            else
-            {
-                objectGrabbable.Drop();
-                objectGrabbable = null;
-            }
-            
+            //Debug.Log("Interact performed");
+            TryPickup();
+        } else
+        {
+            _currentObject.Drop();
+            _currentObject = null;
         }
     }
+
+    private void TryPickup()
+    {
+
+        if (Physics.Raycast(_playerCamera.position, _playerCamera.forward, out RaycastHit hit, maxDistance))
+        {
+            if (hit.transform.CompareTag(TagDrag))
+            {
+                if (hit.transform.TryGetComponent(out ObjectGrabbable grabbable))
+                {
+                    _currentObject = grabbable;
+                    _currentObject.Grab(_pickUpSocket);
+                }
+            }
+            //else if (hit.transform.CompareTag(TagUse))
+            //{
+            //    bool hitSomething = false;
+
+            //    IInteractable interactable = hit.collider.GetComponent<IInteractable>();
+
+            //    if (interactable != null)
+            //    {
+            //        hitSomething = true;
+            //        if (m_interactAction.WasPressedThisFrame())
+            //        {
+            //            interactable.Interact();
+            //        }
+
+            //    }
+            //    else
+            //    {
+            //        hitSomething = false;
+            //    }
+            //    //InteractionUI.SetActive(hitSomething);
+            //}
+            //InteractionUI.SetActive(hitSomething);
+        }
+      
+    } 
 }
