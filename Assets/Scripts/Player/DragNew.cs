@@ -1,4 +1,3 @@
-using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -8,11 +7,14 @@ public class DragNew : MonoBehaviour
     private const string TagUse = "Use";
 
     [SerializeField] private InputActionAsset InputActions;
+    [SerializeField] private CharacterController CharacterController;
     [SerializeField] private Transform _playerCamera;
     [SerializeField] private Transform _pickUpSocket;
     [SerializeField] private float maxDistance = 3f;
 
     [SerializeField] private LayerMask _defaultLayerMask;
+    [SerializeField] private LayerMask _sliceLayerMask;
+    [SerializeField] private LayerMask _placementSlotMask;
 
     private ObjectGrabbable _currentObject;
     private InputAction m_interactAction;
@@ -40,10 +42,46 @@ public class DragNew : MonoBehaviour
         
         if (_currentObject == null)
         {
-            //Debug.Log("Interact performed");
             TryPickup();
         } else
         {
+            TryPut();
+        }
+    }
+
+    private void TryPut()
+    {
+        if (Physics.Raycast(
+                _playerCamera.position,
+                _playerCamera.forward,
+                out RaycastHit slotHit,
+                maxDistance,
+                _placementSlotMask,
+                QueryTriggerInteraction.Collide))
+        {
+            if (slotHit.collider.TryGetComponent<PlacementSlot>(out var slot) && slot.TryOccupy(_currentObject))
+            {
+                UnignoreCharacterCollision(_currentObject);
+                _currentObject.Grab(slot.Anchor, true);
+                // при необходимости: _currentObject.transform.SetParent(slot.Anchor, false);
+                _currentObject = null;
+                return;
+            }
+        }
+
+        if (Physics.Raycast(_playerCamera.position, _playerCamera.forward, out RaycastHit hit, maxDistance, _sliceLayerMask))
+        {
+            if (hit.transform.CompareTag(TagDrag))
+            {
+                if (hit.transform.TryGetComponent(out ObjectGrabbable grabbable))
+                {
+                    _currentObject.Put(grabbable);
+                }
+            }
+        }
+        else
+        {
+            Physics.IgnoreCollision(CharacterController, _currentObject.GetComponent<BoxCollider>(), false);
             _currentObject.Drop();
             _currentObject = null;
         }
@@ -52,39 +90,34 @@ public class DragNew : MonoBehaviour
     private void TryPickup()
     {
 
-        if (Physics.Raycast(_playerCamera.position, _playerCamera.forward, out RaycastHit hit, maxDistance))
+        if (Physics.Raycast(_playerCamera.position, _playerCamera.forward, out RaycastHit hit, maxDistance, _defaultLayerMask))
         {
             if (hit.transform.CompareTag(TagDrag))
             {
                 if (hit.transform.TryGetComponent(out ObjectGrabbable grabbable))
                 {
+                    
                     _currentObject = grabbable;
+                    Physics.IgnoreCollision(CharacterController, grabbable.GetComponent<BoxCollider>(), true);
                     _currentObject.Grab(_pickUpSocket);
                 }
             }
-            //else if (hit.transform.CompareTag(TagUse))
-            //{
-            //    bool hitSomething = false;
-
-            //    IInteractable interactable = hit.collider.GetComponent<IInteractable>();
-
-            //    if (interactable != null)
-            //    {
-            //        hitSomething = true;
-            //        if (m_interactAction.WasPressedThisFrame())
-            //        {
-            //            interactable.Interact();
-            //        }
-
-            //    }
-            //    else
-            //    {
-            //        hitSomething = false;
-            //    }
-            //    //InteractionUI.SetActive(hitSomething);
-            //}
-            //InteractionUI.SetActive(hitSomething);
         }
       
-    } 
+    }
+
+
+    private void IgnoreCharacterCollision(ObjectGrabbable grabbable)
+    {
+        var box = grabbable.GetComponent<BoxCollider>();
+        if (box != null && CharacterController != null)
+            Physics.IgnoreCollision(CharacterController, box, true);
+    }
+    private void UnignoreCharacterCollision(ObjectGrabbable grabbable)
+    {
+        if (grabbable == null) return;
+        var box = grabbable.GetComponent<BoxCollider>();
+        if (box != null && CharacterController != null)
+            Physics.IgnoreCollision(CharacterController, box, false);
+    }
 }

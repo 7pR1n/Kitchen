@@ -6,17 +6,18 @@ TagManager:
   tags:
   - Draggable
   - Use
+  - PlaceHolder
   layers:
   - Default
   - TransparentFX
   - Ignore Raycast
-  - 
+  - PlaceHolder
   - Water
   - UI
   - Sliceable
   - Player
-  - 
-  - 
+  - Draggable
+  - Invisible
   - 
   - 
   - 

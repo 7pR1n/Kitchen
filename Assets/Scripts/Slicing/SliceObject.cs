@@ -78,6 +78,7 @@ public class SliceObject : MonoBehaviour
         MeshCollider collider = slicedObject.AddComponent<MeshCollider>();
 
         slicedObject.layer = LayerMask.NameToLayer("Sliceable");
+        slicedObject.tag = slicedObject.name;
 
         collider.convex = true;
         rb.AddExplosionForce(cutForce, slicedObject.transform.position, 1);
