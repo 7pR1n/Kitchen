@@ -7,27 +7,34 @@ public class ObjectGrabbable : MonoBehaviour
     private const int DefaultLayer = 0;
     private const int DraggableLayer = 8;
     private const int OnPanLayer = 11;
-    private const int IgnoreAll = 10;
 
     [SerializeField] private Vector3 holdRotationOffsetEuler = new Vector3(0f, -90f, 0f);
     [SerializeField] private Transform KeepObjectTransform;
-    [SerializeField] private GameObject ProgressBar;
+    
+    //[SerializeField] private Slider slider;
+    [SerializeField] private GameObject cookedMeat;
+    [SerializeField] private Transform objectGrabPointTransform;
 
+    public FryingScript fs { get; private set; }
     private Rigidbody rb;
-    private Transform objectGrabPointTransform;
     public ObjectGrabbable puttingObject { get; set; }
 
     private PlacementSlot slot;
-    private bool prevIsKinematic;
+    //private bool prevIsKinematic;
+    private string prevTag;
 
-    public void Grab(Transform objectGrabPointTransform, bool isPut = false, bool InAnchor = false, PlacementSlot slot = null)
+    public void Grab(Transform objectGrabPointTransform, string newTag = null, bool isPut = false, bool InAnchor = false, PlacementSlot slot = null)
     {
         
         this.objectGrabPointTransform = objectGrabPointTransform; // Объявление точки где будет лежать объект
-        // Старые значения
-        //prevUseGravity = rb.useGravity;
-        //prevConstraints = rb.constraints;
-        prevIsKinematic = rb.isKinematic;
+
+        if (newTag != null)
+        {
+            prevTag = this.tag;
+            this.tag = newTag;
+        }
+        
+        //prevIsKinematic = rb.isKinematic;
 
         rb.useGravity = false;
 
@@ -50,21 +57,23 @@ public class ObjectGrabbable : MonoBehaviour
         }
         else
         {
-            if (this.slot != null) { this.slot.ClearIfMatches(); }
+            if (this.slot != null) {this.tag = prevTag; this.slot.ClearIfMatches(); }
 
             rb.constraints = RigidbodyConstraints.FreezeRotation;
             this.gameObject.layer = DraggableLayer;
-        }    
+
+            
+        }
     }
 
-    public void Put(ObjectGrabbable objectGrabbable)
+    public void Put(ObjectGrabbable objectGrabbable, string newTag = null)
     {
         
         if (KeepObjectTransform != null)
         {
             puttingObject = objectGrabbable;
 
-            puttingObject.Grab(KeepObjectTransform, true);
+            puttingObject.Grab(KeepObjectTransform, newTag, true);
 
             puttingObject.transform.SetParent(KeepObjectTransform, false);
 
@@ -79,22 +88,15 @@ public class ObjectGrabbable : MonoBehaviour
 
         rb.useGravity = true;
         rb.constraints = RigidbodyConstraints.None;
-        rb.isKinematic = prevIsKinematic;
-    }
+        rb.isKinematic = false;
 
-    public void StartProgress() 
-    {
-        ProgressBar.SetActive(true);
+        if (prevTag != null) { this.tag = prevTag; }
+        
     }
-    public void EndProgress()
-    {
-        ProgressBar.SetActive(false);
-    }
-
     private void Awake()
     {
         rb = GetComponent<Rigidbody>();
-        
+        fs = GetComponent<FryingScript>();
     }
 
     private void FixedUpdate()
@@ -108,5 +110,14 @@ public class ObjectGrabbable : MonoBehaviour
 
         }
 
+        if (puttingObject != null && puttingObject.fs != null && puttingObject.fs.IsFry) 
+        { 
+            cookedMeat.SetActive(true);
+            cookedMeat.transform.SetParent(null, true);
+            puttingObject.gameObject.SetActive(false);
+            //puttingObject.transform.SetParent(null, true);
+            puttingObject = null; 
+        
+        }
     }
 }

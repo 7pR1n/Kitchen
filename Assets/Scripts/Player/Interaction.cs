@@ -8,6 +8,8 @@ public class Interaction : MonoBehaviour
     private const string TagDrag = "Draggable";
     private const string TagAtSurface = "AtSurface";
     private const string TagMeat= "Meat";
+    private const string TagPan = "Pan";
+    private const string TagSpaluta = "Spaluta";
 
     [SerializeField] private InputActionAsset InputActions;
     [SerializeField] private GameObject InteractionUI;
@@ -59,7 +61,7 @@ public class Interaction : MonoBehaviour
                     nextOutline = hit.collider.GetComponentInParent<Outline>();
                 } 
             }
-            else if (hit.transform.CompareTag(TagDrag) || hit.transform.CompareTag(TagAtSurface) || hit.transform.CompareTag(TagMeat))
+            else if (hit.transform.CompareTag(TagDrag) || hit.transform.CompareTag(TagAtSurface) || hit.transform.CompareTag(TagMeat) || hit.transform.CompareTag(TagPan) || hit.transform.CompareTag(TagSpaluta))
             {
                 nextOutline = hit.collider.GetComponentInParent<Outline>();
             }
@@ -79,7 +81,7 @@ public class Interaction : MonoBehaviour
     {
         if (Physics.Raycast(_playerCamera.position, _playerCamera.forward, out RaycastHit hit, maxDistance))
         {
-
+            
             if (hit.transform.CompareTag(TagUse))
             {
 

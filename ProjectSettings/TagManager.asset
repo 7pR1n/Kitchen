@@ -9,6 +9,9 @@ TagManager:
   - PlaceHolder
   - AtSurface
   - Meat
+  - Pan
+  - EatOnSurface
+  - Spaluta
   layers:
   - Default
   - TransparentFX
