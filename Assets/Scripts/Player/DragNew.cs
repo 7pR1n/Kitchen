@@ -4,7 +4,8 @@ using UnityEngine.InputSystem;
 public class DragNew : MonoBehaviour
 {
     private const string TagDrag = "Draggable";
-    private const string TagUse = "Use";
+    private const string TagAtSurface = "AtSurface";
+    private const string TagMeat = "Meat";
 
     [SerializeField] private InputActionAsset InputActions;
     [SerializeField] private CharacterController CharacterController;
@@ -15,6 +16,8 @@ public class DragNew : MonoBehaviour
     [SerializeField] private LayerMask _defaultLayerMask;
     [SerializeField] private LayerMask _sliceLayerMask;
     [SerializeField] private LayerMask _placementSlotMask;
+    [SerializeField] private LayerMask _onPan;
+    [SerializeField] private LayerMask _meat;
 
     private ObjectGrabbable _currentObject;
     private InputAction m_interactAction;
@@ -62,19 +65,22 @@ public class DragNew : MonoBehaviour
             if (slotHit.collider.TryGetComponent<PlacementSlot>(out var slot) && slot.TryOccupy(_currentObject))
             {
                 UnignoreCharacterCollision(_currentObject);
-                _currentObject.Grab(slot.Anchor, true);
-                // при необходимости: _currentObject.transform.SetParent(slot.Anchor, false);
+                _currentObject.Grab(slot.Anchor, false, true, slot);
+                _currentObject.tag = TagAtSurface;
+
                 _currentObject = null;
                 return;
             }
         }
 
-        if (Physics.Raycast(_playerCamera.position, _playerCamera.forward, out RaycastHit hit, maxDistance, _sliceLayerMask))
+        if (Physics.Raycast(_playerCamera.position, _playerCamera.forward, out RaycastHit hit, maxDistance, _defaultLayerMask))
         {
-            if (hit.transform.CompareTag(TagDrag))
+            if (hit.transform.CompareTag(TagMeat))
             {
                 if (hit.transform.TryGetComponent(out ObjectGrabbable grabbable))
                 {
+                    IgnoreCharacterCollision(grabbable);
+                    Physics.IgnoreCollision(grabbable.GetComponent<BoxCollider>(), _currentObject.GetComponent<BoxCollider>());
                     _currentObject.Put(grabbable);
                 }
             }
@@ -89,23 +95,22 @@ public class DragNew : MonoBehaviour
 
     private void TryPickup()
     {
-
         if (Physics.Raycast(_playerCamera.position, _playerCamera.forward, out RaycastHit hit, maxDistance, _defaultLayerMask))
         {
-            if (hit.transform.CompareTag(TagDrag))
+            if (hit.transform.CompareTag(TagDrag) || hit.transform.CompareTag(TagAtSurface) || hit.transform.CompareTag(TagMeat))
             {
+
                 if (hit.transform.TryGetComponent(out ObjectGrabbable grabbable))
                 {
-                    
                     _currentObject = grabbable;
                     Physics.IgnoreCollision(CharacterController, grabbable.GetComponent<BoxCollider>(), true);
+                    
                     _currentObject.Grab(_pickUpSocket);
                 }
             }
         }
-      
+        
     }
-
 
     private void IgnoreCharacterCollision(ObjectGrabbable grabbable)
     {

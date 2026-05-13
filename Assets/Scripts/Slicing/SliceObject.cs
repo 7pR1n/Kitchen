@@ -26,8 +26,6 @@ public class SliceObject : MonoBehaviour
         }
     }
 
-    
-
     public void Slice(GameObject target)
     {
         Vector3 velocity = velocityEstimator.GetVelocityEstimate();
@@ -78,7 +76,7 @@ public class SliceObject : MonoBehaviour
         MeshCollider collider = slicedObject.AddComponent<MeshCollider>();
 
         slicedObject.layer = LayerMask.NameToLayer("Sliceable");
-        slicedObject.tag = slicedObject.name;
+        slicedObject.tag = "Draggable";
 
         collider.convex = true;
         rb.AddExplosionForce(cutForce, slicedObject.transform.position, 1);

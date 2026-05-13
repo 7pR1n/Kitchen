@@ -7,6 +7,8 @@ TagManager:
   - Draggable
   - Use
   - PlaceHolder
+  - AtSurface
+  - Meat
   layers:
   - Default
   - TransparentFX
@@ -18,9 +20,9 @@ TagManager:
   - Player
   - Draggable
   - Invisible
-  - 
-  - 
-  - 
+  - IgnoreAll
+  - OnPan
+  - Meat
   - 
   - 
   - 

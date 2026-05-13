@@ -8,7 +8,7 @@ public class StoveBurner : MonoBehaviour, IInteractable
     [SerializeField] private ParticleSystem sparkParticles;
     void Start()
     {
-        if (isSwitch) { m_Animator.SetBool("IsSwitch", true); }
+        Interact();
     }
 
     public void Interact()

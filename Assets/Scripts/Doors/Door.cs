@@ -7,7 +7,7 @@ public class Door : MonoBehaviour, IInteractable
 
     void Start()
     {
-        if (isOpen) { m_Animator.SetBool("isOpen", true); }
+        Interact();
     }
 
     public void Interact()
